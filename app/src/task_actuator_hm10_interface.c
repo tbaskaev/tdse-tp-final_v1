@@ -32,53 +32,42 @@
  * @author : Juan Manuel Cruz <jcruz@fi.uba.ar> <jcruz@frba.utn.edu.ar>
  */
 
-#ifndef TASK_DISPLAY_ATTRIBUTE_H_
-#define TASK_DISPLAY_ATTRIBUTE_H_
-
-/********************** CPP guard ********************************************/
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /********************** inclusions *******************************************/
+/* Project includes */
+#include "main.h"
 
-/********************** macros ***********************************************/
+/* Demo includes */
+#include "logger.h"
+#include "dwt.h"
+#include "hm10.h"
 
-/********************** typedef **********************************************/
-/* Display Data RAM */
-#define ROWS 	2
-#define COLUMNS 16
+/* Application & Tasks includes */
+#include "board.h"
+#include "app.h"
+#include "task_actuator_hm10_attribute.h"
+#include "task_actuator_hm10_interface.h"
 
-/* Events to excite Task Display */
-typedef enum task_display_ev {EV_DSP_IDLE,
-							  EV_DSP_UPDATE} task_display_ev_t;
+/********************** macros and definitions *******************************/
 
-/* State of Task Display */
-typedef enum task_display_st {ST_DSP_IDLE,
-							  ST_DSP_UPDATE} task_display_st_t;
+/********************** internal data declaration ****************************/
 
-typedef struct
-{
-	uint32_t			tick;
-	task_display_st_t	state;
-	task_display_ev_t	event;
-	bool				flag;
-	char 				ddram[ROWS][COLUMNS+1];
-	uint32_t			row;
-	uint32_t			column;
-	char				character;
-} task_display_dta_t;
+/********************** internal functions declaration ***********************/
+
+/********************** internal data definition *****************************/
 
 /********************** external data declaration ****************************/
-extern task_display_dta_t task_display_dta;
 
-/********************** external functions declaration ***********************/
+/********************** external functions definition ************************/
+void put_event_task_hm10(task_actuator_hm10_ev_t event, task_actuator_hm10_id_t identifier, char *tx_buf)
+{
+	task_actuator_hm10_dta_t *p_task_actuator_dta;
 
-/********************** End of CPP guard *************************************/
-#ifdef __cplusplus
+	p_task_actuator_dta = &task_actuator_hm10_dta_list[identifier];
+
+	p_task_actuator_dta->event 	 = event;
+	p_task_actuator_dta->flag 	 = true;
+	if ( tx_buf != NULL )
+		p_task_actuator_dta->data_tx = tx_buf;
 }
-#endif
-
-#endif /* TASK_DISPLAY_ATTRIBUTE_H_ */
 
 /********************** end of file ******************************************/

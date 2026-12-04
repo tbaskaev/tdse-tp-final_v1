@@ -32,8 +32,8 @@
  * @author : Juan Manuel Cruz <jcruz@fi.uba.ar> <jcruz@frba.utn.edu.ar>
  */
 
-#ifndef TASK_DISPLAY_H_
-#define TASK_DISPLAY_H_
+#ifndef TASK_ACTUATOR_HM10_ATTRIBUTE_H_
+#define TASK_ACTUATOR_HM10_ATTRIBUTE_H_
 
 /********************** CPP guard ********************************************/
 #ifdef __cplusplus
@@ -41,22 +41,55 @@ extern "C" {
 #endif
 
 /********************** inclusions *******************************************/
+#include "hm10.h"
 
 /********************** macros ***********************************************/
+#define HM10_USART_TIMEOUT 2000
+#define HM10_RETRY_MAX 3
 
 /********************** typedef **********************************************/
+/* Events to excite Task Actuator */
+typedef enum task_actuator_hm10_ev { EV_ACT_HM10_IDLE,
+									 EV_ACT_HM10_SEND_DATA,
+									 EV_ACT_HM10_SEND_ERROR,
+									 EV_ACT_HM10_CONNECTION_START,
+									 EV_ACT_HM10_CONNECTION_END} task_actuator_hm10_ev_t;
+
+/* States of Task Actuator */
+typedef enum task_actuator_hm10_st {ST_ACT_HM10_IDLE,
+							   	    ST_ACT_HM10_WAITING,
+									ST_ACT_HM10_TRANSMITTING,
+									ST_ACT_HM10_WAITING_CONNECTION } task_actuator_hm10_st_t;
+
+/* Identifier of Task Actuator */
+typedef enum task_actuator_hm10_id { ID_ACT_HM10 } task_actuator_hm10_id_t;
+
+typedef struct
+{
+	task_actuator_hm10_id_t	identifier;
+	HM10_handle_t*		handle;
+} task_actuator_hm10_cfg_t;
+
+typedef struct
+{
+	uint32_t				tick;
+	task_actuator_hm10_st_t	state;
+	task_actuator_hm10_ev_t	event;
+	char 					*data_tx;
+	uint8_t					error_retry_count;
+	bool					flag;
+} task_actuator_hm10_dta_t;
 
 /********************** external data declaration ****************************/
+extern task_actuator_hm10_dta_t task_actuator_hm10_dta_list[];
 
 /********************** external functions declaration ***********************/
-extern void task_display_init(void *parameters);
-extern void task_display_update(void *parameters);
 
 /********************** End of CPP guard *************************************/
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* TASK_DISPLAY_H_ */
+#endif /* TASK_ACTUATOR_ATTRIBUTE_H_ */
 
 /********************** end of file ******************************************/

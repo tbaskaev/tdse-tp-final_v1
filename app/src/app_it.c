@@ -43,6 +43,7 @@
 /* Application & Tasks includes */
 #include "board.h"
 #include "sht30.h"
+#include "hm10.h"
 
 #include "task_sensor_mq_attribute.h"
 #include "task_sensor_sht30_attribute.h"
@@ -56,10 +57,12 @@
 /********************** internal data definition *****************************/
 
 /********************** external data declaration ****************************/
+
+/* I2C vars */
 volatile uint32_t g_app_tick_cnt;
 extern I2C_HandleTypeDef hi2c1;
 
-/* MQ vars */
+/* ADC vars */
 // MQ 4
 volatile uint32_t 		 g_adc1_vector_leido[RAFAGA_COUNT];
 volatile uint32_t 		 g_adc1_sample_idx;
@@ -71,7 +74,8 @@ volatile uint32_t 		 g_adc2_sample_idx;
 volatile bool 	  		 g_adc2_b_trig_new_conversion;
 extern ADC_HandleTypeDef hadc2;
 
-
+/* USART vars */
+extern HM10_handle_t g_hHM10;
 
 
 /********************** external functions definition ************************/
@@ -134,6 +138,20 @@ void HAL_I2C_MasterRxCpltCallback(I2C_HandleTypeDef *hi2c) {
 
 void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *hi2c) {
     SHT30_ErrorCallback(hi2c, &hSHT30);
+}
+
+/* USART callbacks */
+
+void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart) {
+	HM10_TxCpltCallback(huart, &g_hHM10);
+}
+
+void HAL_UART_RxCpltCallback( UART_HandleTypeDef *huart ) {
+	HM10_RxCpltCallback(huart, &g_hHM10);
+}
+
+void HAL_UART_ErrorCallback( UART_HandleTypeDef *huart ) {
+	HM10_ErrorCallback(huart, &g_hHM10);
 }
 
 /********************** end of file ******************************************/

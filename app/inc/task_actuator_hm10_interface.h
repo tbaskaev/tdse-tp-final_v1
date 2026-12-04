@@ -32,46 +32,31 @@
  * @author : Juan Manuel Cruz <jcruz@fi.uba.ar> <jcruz@frba.utn.edu.ar>
  */
 
+#ifndef TASK_ACTUATOR_HM10_INTERFACE_H_
+#define TASK_ACTUATOR_HM10_INTERFACE_H_
+
+/********************** CPP guard ********************************************/
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /********************** inclusions *******************************************/
-/* Project includes */
-#include "main.h"
+#include "task_actuator_hm10_attribute.h"
 
-/* Demo includes */
-#include "logger.h"
-#include "dwt.h"
+/********************** macros ***********************************************/
 
-/* Application & Tasks includes */
-#include "board.h"
-#include "app.h"
-#include "task_display_attribute.h"
-
-/********************** macros and definitions *******************************/
-
-/********************** internal data declaration ****************************/
-
-/********************** internal functions declaration ***********************/
-
-/********************** internal data definition *****************************/
+/********************** typedef **********************************************/
 
 /********************** external data declaration ****************************/
 
-/********************** external functions definition ************************/
-void put_event_task_display(uint32_t char_column, uint32_t char_row, const char *message)
-{
-	task_display_dta_t *p_task_display_dta;
+/********************** external functions declaration ***********************/
+extern void put_event_task_hm10(task_actuator_hm10_ev_t event, task_actuator_hm10_id_t identifier, char *tx_buf);
 
-	p_task_display_dta = &task_display_dta;
-
-	p_task_display_dta->event = EV_DSP_UPDATE;
-	p_task_display_dta->flag = true;
-
-	while ((ROWS > char_row) && (COLUMNS > char_column))
-	{
-		if ('\0' == *message)
-			break;
-		else
-			p_task_display_dta->ddram[char_row][char_column++] = *message++;
-	}
+/********************** End of CPP guard *************************************/
+#ifdef __cplusplus
 }
+#endif
+
+#endif /* TASK_ACTUATOR_INTERFACE_H_ */
 
 /********************** end of file ******************************************/

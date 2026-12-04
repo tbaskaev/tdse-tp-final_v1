@@ -32,8 +32,8 @@
  * @author : Juan Manuel Cruz <jcruz@fi.uba.ar> <jcruz@frba.utn.edu.ar>
  */
 
-#ifndef TASK_DISPLAY_INTERFACE_H_
-#define TASK_DISPLAY_INTERFACE_H_
+#ifndef TASK_ACTUATOR_HM10_H_
+#define TASK_ACTUATOR_HM10_H_
 
 /********************** CPP guard ********************************************/
 #ifdef __cplusplus
@@ -49,13 +49,14 @@ extern "C" {
 /********************** external data declaration ****************************/
 
 /********************** external functions declaration ***********************/
-extern void put_event_task_display(uint32_t char_row, uint32_t char_column, const char *message);
+extern void task_actuator_hm10_init(void *parameters);
+extern void task_actuator_hm10_update(void *parameters);
 
 /********************** End of CPP guard *************************************/
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* TASK_DISPLAY_INTERFACE_H_ */
+#endif /* TASK_ACTUATOR_H_ */
 
 /********************** end of file ******************************************/

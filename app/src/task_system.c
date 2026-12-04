@@ -46,10 +46,9 @@
 
 #include "task_actuator_attribute.h"
 #include "task_actuator_interface.h"
-#include "task_display_attribute.h"
-#include "task_display_interface.h"
 #include "task_system_attribute.h"
 #include "task_system_interface.h"
+#include "task_actuator_hm10_interface.h"
 #include "sht30.h"
 
 /********************** macros and definitions *******************************/
@@ -124,6 +123,8 @@ void task_system_init(void *parameters)
 		p_task_system_dta->variable_control   = &(p_task_system_dta->SYSTEM_DEFAULT_CONTROL_VAR);
 		p_task_system_dta->umbral   		  = SYSTEM_DEFAULT_UMBRAL;
 		p_task_system_dta->umbral_superado 	  = false;
+		p_task_system_dta->ble_connected 	  = false;
+
 
 		b_event = false;
 		p_task_system_dta->flag = b_event;
@@ -212,14 +213,22 @@ void task_system_normal_statechart(void)
 					p_task_system_dta->gas = (((float)(*data))/3300) * 100;
 				} else if ( EV_SYS_SENSOR_ERROR == p_task_system_dta->event.id ) {
 					task_system_set_mode(FALLA);
+				} else if ( EV_SYS_BLUETOOTH_CONNECT == p_task_system_dta->event.id ) {
+					p_task_system_dta->ble_connected = true;
+					put_event_task_hm10(EV_ACT_HM10_CONNECTION_START, ID_ACT_HM10, NULL);
+				} else if ( EV_SYS_BLUETOOTH_DISCONNECT == p_task_system_dta->event.id ) {
+					p_task_system_dta->ble_connected = false;
+					put_event_task_hm10(EV_ACT_HM10_CONNECTION_END, ID_ACT_HM10, NULL);
 				}
 			}
 			if ( p_task_system_dta->tick == 0 ) {
 				//TODO: send to actuator
-				LOGGER_LOG("TEMP: %d\n", (int)(p_task_system_dta->temperatura) );
-				LOGGER_LOG("HUME: %d\n", (int)(p_task_system_dta->humedad) );
-				LOGGER_LOG("CO2 : %d%s\n", (int)(p_task_system_dta->co2), "%%");
-				LOGGER_LOG("GAS : %d%s\n\n", (int)(p_task_system_dta->gas), "%%");
+				if ( p_task_system_dta->ble_connected ) {
+					LOGGER_LOG("TEMP: %d\n", (int)(p_task_system_dta->temperatura) );
+					LOGGER_LOG("HUME: %d\n", (int)(p_task_system_dta->humedad) );
+					LOGGER_LOG("CO2 : %d%s\n", (int)(p_task_system_dta->co2), "%%");
+					LOGGER_LOG("GAS : %d%s\n\n", (int)(p_task_system_dta->gas), "%%");
+				}
 				p_task_system_dta->tick = p_task_system_dta->period_actuator_tx;
 			}
 
